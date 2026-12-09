@@ -95,12 +95,12 @@ body {
       320px 320px;
   }
 
-  /* 對話泡泡：細線、圓潤 */
+  /* 對話框：細線、方形（微微手繪的不規則邊角） */
   .bubble {
     position: relative;
     background: #fffdf8;
     border: 1.5px solid var(--color-ink);
-    border-radius: 46% 54% 50% 50% / 55% 50% 50% 45%;
+    border-radius: 4px 7px 4px 6px / 6px 4px 7px 4px;
     padding: 0.7em 1.25em;
     line-height: 1.6;
   }
