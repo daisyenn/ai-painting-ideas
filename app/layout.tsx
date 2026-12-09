@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Noto_Serif_TC } from "next/font/google";
+import { Gochi_Hand, LXGW_WenKai_TC } from "next/font/google";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
+import ApiKeyDialog from "./components/ApiKeyDialog";
 import "./globals.css";
 
-const notoSerifTC = Noto_Serif_TC({
-  variable: "--font-noto-serif-tc",
-  weight: ["400", "600", "900"],
+// 手寫感字體：中文用霞鶩文楷，英文與狀聲詞用 Gochi Hand
+const wenkai = LXGW_WenKai_TC({
+  variable: "--font-wenkai",
+  weight: ["400", "700"],
   preload: false,
 });
 
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
+const gochi = Gochi_Hand({
+  variable: "--font-gochi",
+  weight: "400",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -26,12 +27,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="zh-Hant"
-      className={`${notoSerifTC.variable} ${cormorant.variable} h-full antialiased`}
+      className={`${wenkai.variable} ${gochi.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <SiteHeader />
         <div className="flex flex-1 flex-col">{children}</div>
         <SiteFooter />
+        <ApiKeyDialog />
       </body>
     </html>
   );

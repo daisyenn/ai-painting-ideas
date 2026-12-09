@@ -1,281 +1,294 @@
 import Image from "next/image";
 import Link from "next/link";
-import heroPainting from "@/public/hero-painting.jpg";
+import heroPainting from "@/public/hero-watercolor.jpg";
+import ComicStrip, { type ComicPanel } from "./components/ComicStrip";
+import { Bulb, Cloud, FallingLeaves, Leaf, Pencil, Sparkle, Squiggle, TalkBubbles } from "./components/Doodles";
 import PaintingScene from "./components/PaintingScene";
 import Parallax from "./components/Parallax";
 import Reveal from "./components/Reveal";
 
 const STEPS = [
   {
-    no: "I",
-    title: "訴說心情",
-    en: "Confide",
-    text: "寫下今天的心情，一句話也好，一段碎碎念也好。這是畫布上的第一筆底色。",
-    color: "bg-clay",
+    no: 1,
+    title: "說說心情",
+    text: "寫下現在的感覺，一句話也好，一段碎碎念也好。",
+    art: <TalkBubbles className="h-20 w-24" />,
+    sky: "bg-sky",
+    tilt: "-1deg",
   },
   {
-    no: "II",
-    title: "兩道提問",
-    en: "Converse",
-    text: "畫室裡的畫家會隔著畫架，隨口問你兩句——今天發生了什麼、心裡正想著什麼——把模糊的情緒描出輪廓。",
-    color: "bg-leaf",
+    no: 2,
+    title: "畫家問兩句",
+    text: "畫家從畫架後探出頭，隨口問你兩個小問題。",
+    art: <div className="thought bubble px-5 py-2 font-display text-3xl">？！</div>,
+    sky: "bg-butter",
+    tilt: "0.8deg",
   },
   {
-    no: "III",
-    title: "靈感處方",
-    en: "Compose",
-    text: "畫家在速寫本上留下一幅畫的主題、色調與構圖，再附上一則讓人會心一笑的四格漫畫。",
-    color: "bg-sky",
+    no: 3,
+    title: "帶走靈感",
+    text: "收到一幅畫的題材，和一則讓人會心一笑的直式四格漫畫。",
+    art: <Bulb className="h-24 w-20" />,
+    sky: "bg-mint",
+    tilt: "-0.6deg",
   },
 ];
+
+const SAMPLE: { title: string; panels: ComicPanel[] } = {
+  title: "一萬步的約定",
+  panels: [
+    { scene: "主人一早換好運動鞋，鬥志滿滿地站在門口。", speaker: "我", dialogue: "今天要走一萬步！", sound: "" },
+    { scene: "狗狗慢吞吞走出來，伸了一個超長的懶腰。", speaker: "", dialogue: "", sound: "哈～啊" },
+    { scene: "才走到第一棵樹，狗狗就一屁股坐下不動了。", speaker: "我", dialogue: "……這才第 37 步耶？", sound: "咚" },
+    { scene: "最後主人抱著狗回家，計步器顯示：52 步。", speaker: "狗狗", dialogue: "今天也好充實呢。", sound: "嗶！" },
+  ],
+};
 
 export default function Home() {
   return (
     <main>
-      {/* ── Hero ── */}
-      <section className="dappled relative overflow-hidden">
-        {/* 遠景：模糊的油畫色彩 */}
-        <Parallax speed={0.35} className="pointer-events-none absolute -inset-y-[30%] inset-x-0 -z-10" >
-          <Image
-            src={heroPainting}
-            alt=""
-            fill
-            sizes="100vw"
-            className="scale-125 object-cover opacity-[0.13] blur-3xl"
-          />
-        </Parallax>
-        {/* 中景：漂浮的光斑 */}
-        <Parallax speed={-0.25} className="pointer-events-none absolute inset-0 -z-10">
-          <span className="absolute left-[38%] top-[18%] h-40 w-64 rounded-full bg-sunlit/30 blur-3xl" />
-          <span className="absolute left-[8%] top-[70%] h-28 w-44 rounded-full bg-mint/40 blur-2xl" />
+      {/* ── 開場：週日漫畫版面 ── */}
+      <section className="relative isolate overflow-hidden">
+        <FallingLeaves count={14} />
+        <Parallax speed={0.3} className="pointer-events-none absolute inset-0 -z-10">
+          <Cloud className="absolute left-[4%] top-[12%] h-14 w-24 opacity-90" />
+          <Cloud className="absolute right-[6%] top-[62%] h-12 w-20 opacity-90" />
         </Parallax>
 
-        <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 pb-24 pt-16 md:grid-cols-[1.1fr_1fr] md:pt-24">
-          <Parallax speed={0.12}>
-          <div className="rise">
-            <p className="font-display text-lg italic tracking-wider text-clay">
-              — Where morning light meets your everyday moods
-            </p>
-            <h1 className="mt-5 text-5xl font-black leading-[1.25] tracking-wide md:text-6xl">
-              把今天的心情，
-              <br />
-              <span className="brush-underline">畫成一幅畫</span>。
-            </h1>
-            <p className="mt-8 max-w-md text-lg leading-9 text-ink-soft">
-              就像早晨樹蔭下，牽著狗散步時忽然看見的那道光——
-              靈感常藏在最平凡的日常裡。走進畫室說說今天，畫架後的畫家會給你一點建議，讓心情變成下一張畫，或是一則四格漫畫。
-            </p>
-            <div className="mt-10 flex flex-wrap items-center gap-6">
+        <div className="mx-auto grid max-w-6xl gap-5 px-4 pb-14 pt-10 sm:px-6 md:grid-cols-[1.25fr_1fr] md:pt-14">
+          {/* 標題格 */}
+          <div className="panel ink pop-shadow rise flex flex-col justify-between bg-sky p-7 pb-12 sm:p-10 sm:pb-14">
+            <Parallax speed={-0.15} className="pointer-events-none absolute inset-0">
+              <Cloud className="absolute right-6 top-6 h-12 w-20" />
+              <Sparkle className="wiggle absolute bottom-[30%] right-[8%] h-7 w-7" />
+              <Cloud className="absolute bottom-24 right-10 h-10 w-16" />
+            </Parallax>
+
+            <div className="relative">
+              <p className="font-display text-2xl text-ink-soft">a little studio for your everyday moods</p>
+              <h1 className="mt-4 text-5xl font-bold leading-[1.2] text-clay sm:text-6xl">
+                把今天的心情，
+                <br />
+                <span className="text-ink">
+                  畫成<span className="marker">一幅畫</span>！
+                </span>
+              </h1>
+              <p className="caption mt-7 max-w-md text-base leading-8 sm:text-lg">
+                就像早晨樹蔭下，牽著狗散步時忽然看見的那道光——靈感常藏在最平凡的日常裡。說說今天，畫架後的畫家會給你一點建議：一幅畫，或一則四格漫畫。
+              </p>
+            </div>
+
+            <div className="relative mt-8 flex flex-wrap items-center gap-4">
               <Link
                 href="/studio"
-                className="group inline-flex items-center gap-3 rounded-full bg-ink px-8 py-4 tracking-[0.2em] text-paper transition-colors hover:bg-clay"
+                className="ink pop-shadow group inline-flex items-center gap-2 bg-sunlit px-7 py-3 text-xl font-bold transition-transform hover:-translate-y-1 active:translate-y-0.5 active:shadow-none"
               >
                 走進畫室
                 <span className="transition-transform group-hover:translate-x-1">→</span>
               </Link>
-              <a href="#process" className="text-sm tracking-widest text-ink-soft underline-offset-8 hover:underline">
-                看看怎麼進行
+              <a href="#process" className="font-display text-xl underline decoration-clay decoration-wavy underline-offset-4">
+                how does it work?
               </a>
             </div>
-          </div>
-          </Parallax>
 
-          <HeroArtwork />
+            <div className="leaf-ground absolute inset-x-0 bottom-0 h-5 border-t-[1.6px] border-ink bg-grass" aria-hidden="true" />
+          </div>
+
+          {/* 油畫格 */}
+          <figure className="rise relative [animation-delay:150ms]">
+            <Parallax speed={-0.06}>
+              <div className="panel ink pop-shadow rotate-[1.2deg] bg-paper p-2.5">
+                <div className="relative overflow-hidden border border-ink/60">
+                  <Image
+                    src={heroPainting}
+                    alt="水彩畫：林蔭小路上，穿條紋衣的人牽著一隻黑色長毛小狗，路邊還有一隻米色小狗"
+                    sizes="(min-width: 768px) 460px, 92vw"
+                    preload
+                    className="block h-auto w-full"
+                  />
+                  {/* 狗狗頭上的驚嘆號 */}
+                  <span className="thought bubble pop-in absolute left-[78%] top-[50%] px-3 py-0.5 font-display text-2xl [animation-delay:0.9s]">
+                    !
+                  </span>
+                </div>
+              </div>
+            </Parallax>
+            <figcaption className="caption ink-thin absolute -bottom-4 left-4 -rotate-2 text-sm">
+              《早晨散步》 · watercolor & ink
+            </figcaption>
+          </figure>
         </div>
 
-        {/* 跑馬燈 */}
-        <div className="canvas-texture border-y border-canopy bg-canopy py-4">
-          <p className="mx-auto max-w-6xl overflow-hidden whitespace-nowrap px-6 font-display text-xl italic tracking-wider text-sunlit/90">
-            Oil on Canvas · Dappled Light · Morning Walk · Gouache · Ink · Comic Strip · Sketchbook · Plein Air · Oil on Canvas
+        {/* 膠帶跑馬燈 */}
+        <div className="border-y-[1.6px] border-ink bg-sunlit py-2.5">
+          <p className="mx-auto max-w-6xl overflow-hidden whitespace-nowrap px-6 font-display text-2xl">
+            doodle ✿ sketch ✿ comic strip ✿ morning walk ✿ watercolor ✿ crayon ✿ doodle ✿ sketch ✿ comic strip
           </p>
         </div>
       </section>
 
-      {/* ── 走進畫裡（滾動展開） ── */}
+      {/* ── 走進畫裡（滾動導覽） ── */}
       <PaintingScene />
 
-      {/* ── About ── */}
+      {/* ── 關於 ── */}
       <section id="about" className="scroll-mt-24">
-        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 md:grid-cols-[0.8fr_1.2fr]">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 sm:px-6 md:grid-cols-[1fr_1.1fr]">
           <Reveal>
-            <SectionLabel no="01" en="About the Atelier" />
-            <h2 className="mt-4 text-3xl font-semibold leading-snug md:text-4xl">
+            <SectionLabel n="01" en="about the studio" />
+            <h2 className="mt-3 text-4xl font-bold leading-snug sm:text-5xl">
               靈感不是等來的，
               <br />
-              是聊出來的。
+              是<span className="marker">聊</span>出來的。
             </h2>
-          </Reveal>
-          <Reveal delay={150} className="space-y-6 text-lg leading-9 text-ink-soft">
-            <p>
-              許多人拿起畫筆，卻卡在第一個問題：「今天要畫什麼？」
-              靈感畫室相信，最好的題材其實一直都在——在你今天搭的那班公車、喝的那杯咖啡、心裡那一點說不清的悶。
+            <p className="mt-6 text-lg leading-9 text-ink-soft">
+              許多人拿起畫筆，卻卡在第一個問題：「今天要畫什麼？」其實最好的題材一直都在——在你今天搭的那班公車、喝的那杯咖啡、心裡那一點說不清的悶。
             </p>
-            <p>
-              畫室深處，總有一位畫家在畫架後忙著。你說說今天，
-              偶爾從畫架後探出頭來問一兩句，再隨手在速寫本上留下幾筆建議——
-              把生活裡的小片段，轉譯成顏色、構圖與故事。
-            </p>
-            <blockquote className="border-l-2 border-clay pl-6 font-display text-2xl italic leading-relaxed text-ink">
-              “Painting is just another way of keeping a diary.”
-              <footer className="mt-2 text-base not-italic tracking-widest text-ink-soft">— Pablo Picasso</footer>
-            </blockquote>
           </Reveal>
+
+          {/* 兩格小漫畫 */}
+          <div className="grid grid-cols-2 gap-4">
+            <Reveal
+              className="panel ink pop-shadow-sm flex min-h-64 flex-col items-center justify-end bg-sky p-4 pb-9"
+              style={{ "--tilt": "-1.5deg" } as React.CSSProperties}
+            >
+              <div className="thought bubble mb-10 text-center text-base font-bold">今天要畫什麼……？</div>
+              <Pencil className="h-16 w-16" />
+              <div className="leaf-ground absolute inset-x-0 bottom-0 h-5 border-t border-ink/50 bg-grass" />
+            </Reveal>
+            <Reveal
+              delay={180}
+              className="panel ink pop-shadow-sm flex min-h-64 flex-col items-center justify-end bg-butter p-4 pb-9"
+              style={{ "--tilt": "1.5deg" } as React.CSSProperties}
+            >
+              <div className="bubble bubble-right mb-8 text-center text-base font-bold">說說今天吧！</div>
+              <Bulb className="h-20 w-16" />
+              <span className="sfx absolute right-3 top-3 rotate-12 text-2xl">叮！</span>
+              <div className="leaf-ground absolute inset-x-0 bottom-0 h-5 border-t border-ink/50 bg-grass" />
+            </Reveal>
+            <Reveal delay={300} className="caption ink-thin col-span-2 text-base leading-8">
+              畫室深處，總有一位畫家在畫架後忙著。你說說今天，偶爾探出頭來問一兩句，再隨手在速寫本上留下幾筆建議——把生活裡的小片段，變成顏色、構圖與故事。
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* ── Process ── */}
-      <section id="process" className="scroll-mt-24 bg-paper-deep/50">
-        <div className="mx-auto max-w-6xl px-6 py-24">
+      {/* ── 怎麼玩 ── */}
+      <section id="process" className="scroll-mt-24 border-y-[1.6px] border-ink bg-paper-deep">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <Reveal>
-            <SectionLabel no="02" en="The Process" />
-            <h2 className="mt-4 text-3xl font-semibold md:text-4xl">三個步驟，從心情到畫布</h2>
+            <SectionLabel n="02" en="how it works" />
+            <h2 className="mt-3 text-4xl font-bold sm:text-5xl">三格就看懂！</h2>
           </Reveal>
 
-          <ol className="mt-14 grid gap-8 md:grid-cols-3">
-            {STEPS.map((step, i) => (
+          <ol className="mt-12 grid gap-6 md:grid-cols-3">
+            {STEPS.map((s, i) => (
               <Reveal
                 as="li"
-                key={step.no}
-                delay={i * 140}
-                className="group relative border border-ink/20 bg-paper p-8"
+                key={s.no}
+                delay={i * 150}
+                className={`panel ink pop-shadow flex min-h-80 flex-col ${s.sky} p-5`}
+                style={{ "--tilt": s.tilt } as React.CSSProperties}
               >
-                <span className={`absolute left-0 top-0 h-1.5 w-full ${step.color}`} />
-                <div className="flex items-baseline justify-between">
-                  <span className="font-display text-5xl text-ink/25">{step.no}</span>
-                  <span className="font-display text-sm italic tracking-widest text-ink-soft">{step.en}</span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border-[1.6px] border-ink bg-paper font-display text-2xl">
+                  {s.no}
+                </span>
+                <div className="flex flex-1 items-center justify-center py-4">{s.art}</div>
+                <div className="caption">
+                  <h3 className="text-xl font-bold">{s.title}</h3>
+                  <p className="mt-1 leading-7 text-ink-soft">{s.text}</p>
                 </div>
-                <h3 className="mt-6 text-xl font-semibold tracking-widest">{step.title}</h3>
-                <p className="mt-4 leading-8 text-ink-soft">{step.text}</p>
               </Reveal>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* ── Works ── */}
+      {/* ── 靈感範例 ── */}
       <section id="works" className="scroll-mt-24">
-        <div className="mx-auto max-w-6xl px-6 py-24">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <Reveal>
-            <SectionLabel no="03" en="What You Take Home" />
-            <h2 className="mt-4 text-3xl font-semibold md:text-4xl">每一位來訪者，都會帶走兩份靈感處方</h2>
-            <p className="mt-4 text-ink-soft">以下為示意範例，實際內容會依你的心情量身調配。</p>
+            <SectionLabel n="03" en="what you take home" />
+            <h2 className="mt-3 text-4xl font-bold sm:text-5xl">每次都帶走兩份靈感</h2>
+            <p className="mt-3 text-ink-soft">以下為示意範例，實際內容會依你的心情量身調配。</p>
           </Reveal>
 
-          <div className="mt-14 grid gap-10 md:grid-cols-2">
-            {/* 單幅畫 */}
-            <Reveal as="article" className="border border-ink/20 bg-paper p-8">
-              <p className="font-display text-sm italic tracking-widest text-clay">No. 1 — A Single Canvas</p>
-              <h3 className="mt-2 text-2xl font-semibold">單幅畫建議</h3>
-              <div className="mt-6 border-t border-dashed border-ink/25 pt-6">
-                <p className="text-lg font-semibold">《雨天裡的一碗熱湯》</p>
-                <dl className="mt-4 space-y-3 text-sm leading-7 text-ink-soft">
-                  <div className="flex gap-4">
-                    <dt className="w-16 shrink-0 tracking-widest text-ink">畫面</dt>
-                    <dd>窗外灰藍的雨絲，窗內一碗冒著白煙的拉麵，筷子靜靜擱在碗緣。</dd>
-                  </div>
-                  <div className="flex gap-4">
-                    <dt className="w-16 shrink-0 tracking-widest text-ink">色調</dt>
-                    <dd className="flex items-center gap-2">
-                      <Swatch c="#7f93a8" />
-                      <Swatch c="#e8c98a" />
-                      <Swatch c="#b8623e" />
-                      冷灰藍襯暖黃湯色
-                    </dd>
-                  </div>
-                  <div className="flex gap-4">
-                    <dt className="w-16 shrink-0 tracking-widest text-ink">構圖</dt>
-                    <dd>窗框切成三等分，熱湯置於右下黃金分割點。</dd>
-                  </div>
-                </dl>
-              </div>
+          <div className="mt-12 grid items-start gap-12 md:grid-cols-2">
+            {/* 單幅畫：速寫本 */}
+            <Reveal className="ink pop-shadow relative bg-paper p-7" style={{ "--tilt": "-1deg" } as React.CSSProperties}>
+              <span className="absolute -top-3 left-10 h-6 w-24 rotate-[-4deg] bg-sunlit/80" aria-hidden="true" />
+              <p className="font-display text-xl text-clay">no.1 — a single painting</p>
+              <h3 className="mt-1 text-2xl font-bold">單幅畫建議</h3>
+              <Squiggle className="mt-2 h-3 w-24" />
+              <p className="mt-5 text-xl font-bold">《樹蔭下的等待》</p>
+              <dl className="mt-4 space-y-3 leading-8">
+                <div className="flex gap-3">
+                  <dt className="shrink-0 font-bold text-clay">畫面</dt>
+                  <dd>一隻小狗坐在樹蔭邊緣，半個身子曬在陽光裡，抬頭望著你。</dd>
+                </div>
+                <div className="flex gap-3">
+                  <dt className="shrink-0 font-bold text-clay">色調</dt>
+                  <dd className="flex flex-wrap items-center gap-2">
+                    <Swatch c="#f2b45c" /> <Swatch c="#5d6f9e" /> <Swatch c="#8bbf6a" />
+                    暖黃陽光、藍紫樹影、嫩綠葉子
+                  </dd>
+                </div>
+                <div className="flex gap-3">
+                  <dt className="shrink-0 font-bold text-clay">構圖</dt>
+                  <dd>小狗放在畫面下方三分之一，頭頂留一大片樹葉。</dd>
+                </div>
+              </dl>
+              <Leaf className="absolute -bottom-4 -right-3 h-10 w-10 rotate-12" color="#9cc28c" />
             </Reveal>
 
-            {/* 四格漫畫 */}
-            <Reveal as="article" delay={160} className="border border-ink/20 bg-paper p-8">
-              <p className="font-display text-sm italic tracking-widest text-shade">No. 2 — A Four-Panel Strip</p>
-              <h3 className="mt-2 text-2xl font-semibold">四格漫畫劇本</h3>
-              <div className="mt-6 grid grid-cols-2 gap-2 border-t border-dashed border-ink/25 pt-6">
-                {[
-                  ["起", "早上出門，發現忘了帶傘。"],
-                  ["承", "雨越下越大，主角躲進拉麵店。"],
-                  ["轉", "熱湯一入口，整個人亮了起來。"],
-                  ["合", "走出店門，雨停了，彩虹掛在天邊。"],
-                ].map(([k, t]) => (
-                  <div key={k} className="aspect-[4/3] border-2 border-ink p-3">
-                    <span className="font-semibold text-clay">{k}</span>
-                    <p className="mt-1 text-sm leading-6 text-ink-soft">{t}</p>
-                  </div>
-                ))}
-              </div>
+            {/* 直式四格 */}
+            <Reveal delay={150}>
+              <p className="mb-3 font-display text-xl text-ink-soft">no.2 — a 4-panel comic strip</p>
+              <ComicStrip title={SAMPLE.title} panels={SAMPLE.panels} animate={false} />
             </Reveal>
           </div>
         </div>
       </section>
 
-      {/* ── CTA ── */}
-      <section className="px-6 pb-24">
-        <div className="relative mx-auto max-w-6xl overflow-hidden bg-canopy px-8 py-20 text-center text-paper md:px-16">
-          <Parallax speed={0.3} className="pointer-events-none absolute -inset-y-[35%] inset-x-0">
-            <Image
-              src={heroPainting}
-              alt=""
-              fill
-              sizes="(min-width: 1152px) 1152px, 100vw"
-              className="object-cover object-[center_70%] opacity-25 mix-blend-luminosity"
-            />
+      {/* ── 行動呼籲 ── */}
+      <section className="px-4 pb-20 sm:px-6">
+        <Reveal className="panel ink pop-shadow relative mx-auto max-w-5xl bg-sky px-6 pb-20 pt-16 text-center">
+          <Parallax speed={0.2} className="pointer-events-none absolute inset-0">
+            <Cloud className="absolute left-6 top-6 h-14 w-24" />
+            <Cloud className="absolute right-10 top-16 h-10 w-16" />
+            <Sparkle className="wiggle absolute bottom-16 left-[18%] h-8 w-8" />
           </Parallax>
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-canopy/70 via-canopy/40 to-canopy/80" />
-          <p className="relative font-display text-xl italic tracking-wider text-sunlit">The easel is ready.</p>
-          <h2 className="relative mt-4 text-4xl font-black tracking-wide md:text-5xl">今天，畫什麼？</h2>
-          <p className="relative mx-auto mt-6 max-w-lg leading-8 text-paper/80">
-            只需要三分鐘，兩個問題，就能帶走屬於今天的創作靈感。
-          </p>
-          <Link
-            href="/studio"
-            className="relative mt-10 inline-flex items-center gap-3 rounded-full bg-paper px-10 py-4 tracking-[0.2em] text-ink transition-colors hover:bg-sunlit"
-          >
-            開始創作 →
-          </Link>
-        </div>
+          <span className="sfx absolute right-[12%] top-8 rotate-12 text-4xl">咻——！</span>
+          <p className="relative font-display text-2xl">the easel is ready.</p>
+          <h2 className="relative mt-2 text-5xl font-bold text-clay sm:text-6xl">
+            今天，畫什麼？
+          </h2>
+          <p className="caption relative mx-auto mt-6 inline-block text-lg">三分鐘、兩個問題，帶走屬於今天的創作靈感。</p>
+          <div className="relative mt-8">
+            <Link
+              href="/studio"
+              className="ink pop-shadow inline-flex items-center gap-2 bg-sunlit px-9 py-3.5 text-xl font-bold transition-transform hover:-translate-y-1 active:translate-y-0.5 active:shadow-none"
+            >
+              開始創作 →
+            </Link>
+          </div>
+          <div className="leaf-ground absolute inset-x-0 bottom-0 h-6 border-t-[1.6px] border-ink bg-grass" aria-hidden="true" />
+        </Reveal>
       </section>
     </main>
   );
 }
 
-function SectionLabel({ no, en }: { no: string; en: string }) {
+function SectionLabel({ n, en }: { n: string; en: string }) {
   return (
-    <p className="flex items-center gap-4 font-display text-sm italic tracking-[0.25em] text-ink-soft">
-      <span className="text-clay">{no}</span>
-      <span className="h-px w-10 bg-ink/30" />
+    <p className="flex items-center gap-3 font-display text-xl text-ink-soft">
+      <span className="flex h-9 w-9 items-center justify-center rounded-full border-[1.6px] border-ink bg-sunlit text-lg text-ink">
+        {n}
+      </span>
       {en}
     </p>
   );
 }
 
 function Swatch({ c }: { c: string }) {
-  return <span className="inline-block h-4 w-4 rounded-full border border-ink/20" style={{ background: c }} />;
-}
-
-function HeroArtwork() {
-  return (
-    <figure className="rise relative mx-auto w-full max-w-md [animation-delay:150ms]">
-      <Parallax speed={0.18} className="absolute -right-6 -top-6 h-full w-full">
-        <span aria-hidden="true" className="block h-full w-full bg-leaf/25" />
-      </Parallax>
-      <Parallax speed={-0.08} className="relative">
-      <div className="frame relative rotate-[1deg] bg-canopy">
-        <Image
-          src={heroPainting}
-          alt="油畫：早晨樹蔭下，一位戴白帽的女子牽著長毛小狗散步，陽光穿過樹葉灑落在小路上"
-          sizes="(min-width: 768px) 448px, 90vw"
-          preload
-          className="block h-auto w-full"
-        />
-      </div>
-      </Parallax>
-      <figcaption className="mt-8 text-center font-display text-sm italic tracking-widest text-ink-soft">
-        《早晨散步》 · oil on canvas
-      </figcaption>
-    </figure>
-  );
+  return <span className="inline-block h-5 w-5 rounded-full border-[1.5px] border-ink" style={{ background: c }} />;
 }

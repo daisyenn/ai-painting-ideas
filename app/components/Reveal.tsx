@@ -7,11 +7,13 @@ export default function Reveal({
   children,
   delay = 0,
   className = "",
+  style,
   as: Tag = "div",
 }: {
   children: React.ReactNode;
   delay?: number;
   className?: string;
+  style?: React.CSSProperties;
   as?: "div" | "li" | "article";
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -36,7 +38,7 @@ export default function Reveal({
     <Tag
       ref={ref as React.Ref<never>}
       className={`reveal ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
+      style={{ ...style, transitionDelay: `${delay}ms` }}
     >
       {children}
     </Tag>

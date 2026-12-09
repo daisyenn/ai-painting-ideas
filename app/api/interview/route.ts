@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { API_KEY_HEADER } from "@/app/lib/byok";
 
 // 問答輪數：問滿這麼多題後，畫家就給出建議
 const TOTAL_QUESTIONS = 2;
@@ -48,11 +49,13 @@ function isValidBody(body: unknown): body is InterviewRequest {
   );
 }
 
+// BYOK：使用者自備 OpenAI 金鑰，由前端以 API_KEY_HEADER 帶上。伺服器只拿來轉呼叫 OpenAI，不儲存也不記錄。
 export async function POST(request: Request) {
-  if (!process.env.OPENAI_API_KEY) {
+  const apiKey = request.headers.get(API_KEY_HEADER)?.trim();
+  if (!apiKey) {
     return Response.json(
-      { error: "伺服器尚未設定 OPENAI_API_KEY，請在 .env.local 中設定。" },
-      { status: 500 },
+      { error: "請先在「設定」中輸入你的 OpenAI API 金鑰。", code: "missing_api_key" },
+      { status: 401 },
     );
   }
 
@@ -71,7 +74,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "問答紀錄超過題數上限。" }, { status: 400 });
   }
 
-  const client = new OpenAI();
+  const client = new OpenAI({ apiKey });
   const context = buildContext(mood.trim(), history);
 
   try {
@@ -94,6 +97,7 @@ ${questionNo > 1 ? "請順著使用者先前的回答輕輕延伸，不要重複
 - 開放式問題，讓使用者自由發揮，不要是「是／否」或選擇題
 - 非常簡短：一句話，最多 20 個字
 - 輕鬆口語，像朋友隨口問，不要一次問兩件事
+- 只問感受、心情或發生的事，不要問顏色或要使用者自己想畫面——色彩與構圖由你在最後建議
 只輸出這個問題本身，不要加編號、前言或其他說明。`,
           },
         ],
@@ -144,7 +148,17 @@ ${questionNo > 1 ? "請順著使用者先前的回答輕輕延伸，不要重複
                   title: { type: "string" },
                   panels: {
                     type: "array",
-                    items: { type: "string" },
+                    items: {
+                      type: "object",
+                      additionalProperties: false,
+                      required: ["scene", "speaker", "dialogue", "sound"],
+                      properties: {
+                        scene: { type: "string", description: "這一格的畫面，一句話" },
+                        speaker: { type: "string", description: "說話的角色，例如「我」「狗狗」；沒有對白時為空字串" },
+                        dialogue: { type: "string", description: "對白，15 字內，不加引號；沒有時為空字串" },
+                        sound: { type: "string", description: "狀聲詞，例如「咚！」「嘩～」；沒有時為空字串" },
+                      },
+                    },
                   },
                 },
               },
@@ -164,9 +178,13 @@ ${questionNo > 1 ? "請順著使用者先前的回答輕輕延伸，不要重複
 - painting：一幅單張畫的建議，包含 title（畫名）、description（畫面內容）、colors（建議色調）、composition（構圖建議）
   畫面要簡單、好下筆：只有一個主角或焦點，最多搭配一兩樣小物件，背景單純，不要堆疊很多元素或複雜場景。
   description 一到兩句話；colors 列出 2～3 種主要顏色即可；composition 一句話說明主角擺在哪裡。
-- comic：一則四格漫畫劇情，title 為標題（可以俏皮一點），panels 必須剛好 4 格
-  要帶點幽默、讓人會心一笑：取材自使用者今天的小事，前三格鋪陳，第四格來個出乎意料但溫暖的反轉或吐槽。
-  幽默要溫和友善，不嘲笑使用者。每格一到兩句，描述畫面＋簡短對白（對白用「」標示），角色和場景保持簡單好畫。
+- comic：一則直式四格漫畫，title 為標題（俏皮一點），panels 必須剛好 4 格，依序是起、承、轉、合
+  要活潑、帶點幽默、讓人會心一笑：取材自使用者今天的小事，前三格鋪陳，第四格來個出乎意料但溫暖的反轉或吐槽。
+  幽默要溫和友善，不嘲笑使用者。角色和場景保持簡單好畫。每一格：
+    scene：畫面描述一句話（誰在哪裡、在做什麼、表情）
+    speaker／dialogue：誰說了什麼。使用者本人一律寫「我」，不要寫「使用者」；dialogue 只放說出口的話，
+      不要加「笑著說：」之類的動作描述，對白要短（15 字內）、口語、有個性；可以有一兩格沒有對白
+    sound：適合的狀聲詞讓畫面更生動（例如「咚！」「啪噠啪噠」「嘆～」），沒有就留空，四格中至少用一次
 - encouragement：一句鼓勵使用者動筆的話`,
         },
       ],
@@ -176,15 +194,33 @@ ${questionNo > 1 ? "請順著使用者先前的回答輕輕延伸，不要重複
     if (!raw) throw new Error("Empty suggestion from model");
     const suggestion = JSON.parse(raw);
     suggestion.comic.panels = suggestion.comic.panels.slice(0, 4);
+    if (suggestion.comic.panels.length < 4) throw new Error("Comic has fewer than 4 panels");
 
     return Response.json({ type: "suggestion", suggestion });
   } catch (err) {
-    console.error("[/api/interview]", err);
-    const status = err instanceof OpenAI.APIError && err.status ? err.status : 500;
-    const message =
-      err instanceof OpenAI.APIError && err.status === 401
-        ? "OpenAI API 金鑰無效，請檢查 .env.local。"
-        : "畫家暫時離開畫架了，請稍後再試。";
-    return Response.json({ error: message }, { status });
+    // 只記錄狀態與訊息，避免把任何請求內容（含金鑰）寫進伺服器日誌
+    if (err instanceof OpenAI.APIError) {
+      console.error("[/api/interview] OpenAI error", err.status, err.code);
+      if (err.status === 401) {
+        return Response.json(
+          { error: "這組 OpenAI API 金鑰無效，請到「設定」重新輸入。", code: "invalid_api_key" },
+          { status: 401 },
+        );
+      }
+      if (err.status === 429) {
+        const quota = err.code === "insufficient_quota" || err.type === "insufficient_quota";
+        return Response.json(
+          {
+            error: quota
+              ? "這組金鑰的 OpenAI 額度不足，請到 OpenAI 帳戶儲值後再試。"
+              : "請求太頻繁了，請稍等一下再試。",
+          },
+          { status: 429 },
+        );
+      }
+    } else {
+      console.error("[/api/interview]", err instanceof Error ? err.message : err);
+    }
+    return Response.json({ error: "畫家暫時離開畫架了，請稍後再試。" }, { status: 500 });
   }
 }
