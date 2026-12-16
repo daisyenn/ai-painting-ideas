@@ -3,14 +3,15 @@ import type { KeyErrorCode } from "./byok";
 
 // 僅供伺服器端（API route）使用的 OpenAI 共用設定與錯誤翻譯
 
-// 預設用最便宜的 gpt-5-nano；可在 .env.local 以 OPENAI_MODEL 覆寫
-export const MODEL = process.env.OPENAI_MODEL || "gpt-5-nano";
+// 預設用最便宜的 gpt-6-luna（gpt-5-nano 已於 2026-12-11 停用，官方指定的替代模型）；
+// 可在 .env.local 或 Vercel 環境變數以 OPENAI_MODEL 覆寫
+export const MODEL = process.env.OPENAI_MODEL || "gpt-6-luna";
 
-// gpt-5 系列是推理模型：不接受 temperature，並把推理強度調到最低以節省 token 與時間
-// （gpt-5 / gpt-5-mini / gpt-5-nano 用 "minimal"，gpt-5.x 新版用 "none"）
+// gpt-5 之後都是推理模型：不接受 temperature，並把推理強度調到最低以節省 token 與時間
+// （舊的 gpt-5 / gpt-5-mini / gpt-5-nano 用 "minimal"；gpt-5.x 與 gpt-6 系列用 "none"）
 export function samplingOptions(temperature: number) {
   if (/^gpt-5-|^gpt-5$/.test(MODEL)) return { reasoning_effort: "minimal" as const };
-  if (/^gpt-5\./.test(MODEL)) return { reasoning_effort: "none" as const };
+  if (/^gpt-5\.|^gpt-6/.test(MODEL)) return { reasoning_effort: "none" as const };
   if (/^o\d/.test(MODEL)) return { reasoning_effort: "low" as const };
   return { temperature };
 }
