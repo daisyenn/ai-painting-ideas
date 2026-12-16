@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { API_KEY_HEADER } from "@/app/lib/byok";
+import { API_KEY_HEADER, isKeyErrorCode } from "@/app/lib/byok";
 import { getApiKey, openSettings, useApiKey } from "@/app/lib/apiKeyStore";
 import ComicStrip, { type ComicPanel } from "@/app/components/ComicStrip";
 import { Cloud, FallingLeaves, Leaf, Pencil, Squiggle } from "@/app/components/Doodles";
@@ -57,7 +57,7 @@ export default function StudioPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        if (data.code === "missing_api_key" || data.code === "invalid_api_key") openSettings(data.error);
+        if (isKeyErrorCode(data.code)) openSettings(data.error);
         throw new Error(data.error || "發生錯誤");
       }
 

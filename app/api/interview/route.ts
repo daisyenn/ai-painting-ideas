@@ -1,19 +1,9 @@
 import OpenAI from "openai";
 import { API_KEY_HEADER } from "@/app/lib/byok";
+import { describeOpenAIError, MODEL, samplingOptions } from "@/app/lib/openaiServer";
 
 // 問答輪數：問滿這麼多題後，畫家就給出建議
 const TOTAL_QUESTIONS = 2;
-// 預設用最便宜的 gpt-5-nano；可在 .env.local 以 OPENAI_MODEL 覆寫
-const MODEL = process.env.OPENAI_MODEL || "gpt-5-nano";
-
-// gpt-5 系列是推理模型：不接受 temperature，並把推理強度調到最低以節省 token 與時間
-// （gpt-5 / gpt-5-mini / gpt-5-nano 用 "minimal"，gpt-5.x 新版用 "none"）
-function samplingOptions(temperature: number) {
-  if (/^gpt-5-|^gpt-5$/.test(MODEL)) return { reasoning_effort: "minimal" as const };
-  if (/^gpt-5\./.test(MODEL)) return { reasoning_effort: "none" as const };
-  if (/^o\d/.test(MODEL)) return { reasoning_effort: "low" as const };
-  return { temperature };
-}
 
 type QA = { question: string; answer: string };
 
@@ -201,23 +191,8 @@ ${questionNo > 1 ? "請順著使用者先前的回答輕輕延伸，不要重複
     // 只記錄狀態與訊息，避免把任何請求內容（含金鑰）寫進伺服器日誌
     if (err instanceof OpenAI.APIError) {
       console.error("[/api/interview] OpenAI error", err.status, err.code);
-      if (err.status === 401) {
-        return Response.json(
-          { error: "這組 OpenAI API 金鑰無效，請到「設定」重新輸入。", code: "invalid_api_key" },
-          { status: 401 },
-        );
-      }
-      if (err.status === 429) {
-        const quota = err.code === "insufficient_quota" || err.type === "insufficient_quota";
-        return Response.json(
-          {
-            error: quota
-              ? "這組金鑰的 OpenAI 額度不足，請到 OpenAI 帳戶儲值後再試。"
-              : "請求太頻繁了，請稍等一下再試。",
-          },
-          { status: 429 },
-        );
-      }
+      const { status, error, code } = describeOpenAIError(err);
+      return Response.json({ error, code }, { status });
     } else {
       console.error("[/api/interview]", err instanceof Error ? err.message : err);
     }
